@@ -21,6 +21,11 @@ def read(datafile):                                                      #读取
     data_binstr = list(map(list,data_bin))
     data_binnum = [list(map(int, binary_list)) for binary_list in data_binstr]
 
+    data_list = [[int(x)] for x in data_list]
+
+    # data_dict = dict(zip(data_binnum, data_list))
+
+    
     return data_binnum                               #返回二进制二维数组、元素数量
 
 def simplify(data):                                        #进行一次合并
@@ -64,8 +69,11 @@ def main():
         data, operate = simplify(data)
         if operate == 0:
             break
+    
+    result = [list(t) for t in set(tuple(_) for _ in data)]             #去重
+    result.sort(key=data.index)
 
-    print(data)
+    print(result)
     A_ascii = 65                                                        #变量ascii码，65为A
     elements = []
     for i in range(num_element):                                        #创建包含需要用到的变量名的list
