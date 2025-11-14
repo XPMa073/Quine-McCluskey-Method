@@ -5,41 +5,40 @@ import copy
 #输入格式为csv文件，将最小项以“,”连接
 file_name = 'data.csv'
 num_element = 0
-def read(datafile):                                                      #读取数据
+def read(datafile):                                                         #读取数据
     global num_element                                                      #所需变量数，初始化
 
-    data_read = pd.read_csv(datafile,                                    #读取数据为一个list
+    data_read = pd.read_csv(datafile,                                       #读取数据为一个list
                             encoding="utf-8",
                             header=None
                             )
     data_list = np.array(data_read)[0]
 
-    max_value = int(max(data_list))                                     #确定需要多少个变量
+    max_value = int(max(data_list))                                         #确定需要多少个变量
     num_element = max_value.bit_length()
 
-    data_bin = [format(x, f'0{num_element}b') for x in data_list]       #转二进制代码
+    data_bin = [format(x, f'0{num_element}b') for x in data_list]           #转二进制代码
     data_binstr = list(map(list,data_bin))
     data_binnum = [list(map(int, binary_list)) for binary_list in data_binstr]
+    data_binnum_hash = [tuple(x) for x in data_binnum]
+    data_list = [set([int(x)]) for x in data_list]
+    data_dict = dict(zip(data_binnum_hash, data_list))
+    # return data_binnum                                                    #返回二进制二维数组
+    return data_dict                                                        #返回字典，二进制代码对应最小项
 
-    data_list = [[int(x)] for x in data_list]
-
-    # data_dict = dict(zip(data_binnum, data_list))
-
-    
-    return data_binnum                               #返回二进制二维数组、元素数量
-
-def simplify(data):                                        #进行一次合并
-    data_check = list(range(len(data)))
-    operate = 0                                                         #记录合并次数
-    list_dict = {'output':[]}                                           #创建num_element+1个列表，根据最小项二进制代码和分组
+def simplify(input_dict):                                                   #进行一次合并
+    input = [list(_) for _ in input_dict.keys()]                            #根据字典的键提取代码
+    operate = 0                                                             #记录合并次数
+    list_dict = {}                                                          #创建num_element+1个列表，根据最小项二进制代码分组
+    delete = set([])
     for i in range(num_element + 1):
         list_name = 'list_value_' + str(i)
         list_dict[list_name] = []
-    for i in range(len(data)):
-        list_name = 'list_value_' + str(data[i].count(1))
+    for i in range(len(input)):
+        list_name = 'list_value_' + str(input[i].count(1))
         list_dict[list_name].append(i)
 
-    for i in range(num_element):                                        #创建合并后的项,2代表“-”
+    for i in range(num_element):                                            #创建合并后的项,2代表“-”
         list_x_name = 'list_value_' + str(i)
         list_y_name = 'list_value_' + str(i + 1)
         for x in list_dict[list_x_name]:
@@ -47,36 +46,43 @@ def simplify(data):                                        #进行一次合并
                 change = 0
                 diff_order = -1
                 for j in range(num_element):
-                    if data[x][j] != data[y][j]:
+                    if input[x][j] != input[y][j]:
                         diff_order = j
-                        change += abs(data[x][j]-data[y][j])
+                        change += abs(input[x][j]-input[y][j])
                 if change == 1:
                     operate += 1
-                    data_check[x] = data_check[y] = -1
-                    diff = copy.deepcopy(data[x])
+                    diff = copy.deepcopy(input[x])
                     diff[diff_order] = 2
-                    list_dict['output'].append(diff)
-
-    for x in data_check:                                                #添加未合并的项到迭代输出
-        if x != -1:
-            list_dict['output'].append(data[x])
-    return list_dict['output'], operate
+                    if tuple(diff) not in input_dict:
+                        input_dict[tuple(diff)] = set()
+                    input_dict[tuple(diff)].update(input_dict[tuple(input[x])],input_dict[tuple(input[y])])
+                    delete.add(tuple(input[x]))
+                    delete.add(tuple(input[y]))
+    for x in delete:
+        del input_dict[x]
+    return input_dict, operate
 
 def main():
-    data = read(file_name)                                  #读取数据
-    print(data)
+    data_dict = read(file_name)                                             #读取数据
+
+    data_code = [list(_) for _ in data_dict.keys()]                         #测试
+    print(data_code)
+
     while 1 :
-        data, operate = simplify(data)
+        data_dict, operate = simplify(data_dict)
         if operate == 0:
             break
-    
-    result = [list(t) for t in set(tuple(_) for _ in data)]             #去重
-    result.sort(key=data.index)
 
-    print(result)
-    A_ascii = 65                                                        #变量ascii码，65为A
+
+
+    print(data_dict)
+
+
+
+
+    A_ascii = 65                                                            #变量ascii码，65为A
     elements = []
-    for i in range(num_element):                                        #创建包含需要用到的变量名的list
+    for i in range(num_element):                                            #创建包含需要用到的变量名的list
         elements.append(chr(A_ascii+i)) 
 
 
