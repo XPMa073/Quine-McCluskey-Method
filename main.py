@@ -1,5 +1,6 @@
 import pandas as pd
 import numpy as np
+import copy
 
 #输入格式为csv文件，将最小项以“,”连接
 file_name = 'data.csv'
@@ -22,20 +23,54 @@ def read(datafile):                                                      #读取
 
     return data_binnum , num_element                                    #返回二进制二维数组、元素数量
 
+def simplify(data, num_element):                                        #进行一次合并
+    data_check = list(range(len(data)))
+    operate = 0                                                         #记录合并次数
+    list_dict = {'output':[]}                                           #创建num_element+1个列表，根据最小项二进制代码和分组
+    for i in range(num_element + 1):
+        list_name = 'list_value_' + str(i)
+        list_dict[list_name] = []
+    for i in range(len(data)):
+        list_name = 'list_value_' + str(sum(data[i]))
+        list_dict[list_name].append(i)
 
+    for i in range(num_element):                                        #创建合并后的项,2代表“-”
+        list_x_name = 'list_value_' + str(i)
+        list_y_name = 'list_value_' + str(i + 1)
+        for x in list_dict[list_x_name]:
+            for y in list_dict[list_y_name]:
+                change = 0
+                diff_order = -1
+                for j in range(num_element):
+                    if data[x][j] != data[y][j]:
+                        diff_order = j
+                        change += abs(data[x][j]-data[y][j])
+                if change == 1:
+                    operate += 1
+                    data_check[x] = data_check[y] = -1
+                    diff = copy.deepcopy(data[x])
+                    diff[diff_order] = 2
+                    list_dict['output'].append(diff)
+
+    for x in data_check:                                                #添加未合并的项
+        if x != -1:
+            list_dict['output'].append(data[x])
+    return list_dict['output'], operate
 
 def main():
-    data , num_element=read(file_name)                                  #读取数据
+    data, num_element = read(file_name)                                  #读取数据
+    while 1 :
+        data, operate = simplify(data , num_element)
+        if operate == 0:
+            break
 
-
-
+    print(data)
     A_ascii = 65                                                        #变量ascii码，65为A
     elements = []
     for i in range(num_element):                                        #创建包含需要用到的变量名的list
         elements.append(chr(A_ascii+i)) 
 
-    print(data)                    #测试
-
+    print()                    #测试
 
 if __name__ == "__main__":
     main()
