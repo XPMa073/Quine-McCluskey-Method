@@ -31,7 +31,7 @@ def simplify(data, num_element):                                        #进行�
         list_name = 'list_value_' + str(i)
         list_dict[list_name] = []
     for i in range(len(data)):
-        list_name = 'list_value_' + str(sum(data[i]))
+        list_name = 'list_value_' + str(data[i].count(1))
         list_dict[list_name].append(i)
 
     for i in range(num_element):                                        #创建合并后的项,2代表“-”
@@ -52,13 +52,14 @@ def simplify(data, num_element):                                        #进行�
                     diff[diff_order] = 2
                     list_dict['output'].append(diff)
 
-    for x in data_check:                                                #添加未合并的项
+    for x in data_check:                                                #添加未合并的项到迭代输出
         if x != -1:
             list_dict['output'].append(data[x])
     return list_dict['output'], operate
 
 def main():
     data, num_element = read(file_name)                                  #读取数据
+    print(data)
     while 1 :
         data, operate = simplify(data , num_element)
         if operate == 0:
@@ -70,7 +71,6 @@ def main():
     for i in range(num_element):                                        #创建包含需要用到的变量名的list
         elements.append(chr(A_ascii+i)) 
 
-    print()                    #测试
 
 if __name__ == "__main__":
     main()
