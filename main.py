@@ -4,9 +4,9 @@ import copy
 
 #输入格式为csv文件，将最小项以“,”连接
 file_name = 'data.csv'
-
+num_element = 0
 def read(datafile):                                                      #读取数据
-    num_element = 0                                                      #所需变量数，初始化
+    global num_element                                                      #所需变量数，初始化
 
     data_read = pd.read_csv(datafile,                                    #读取数据为一个list
                             encoding="utf-8",
@@ -21,9 +21,9 @@ def read(datafile):                                                      #读取
     data_binstr = list(map(list,data_bin))
     data_binnum = [list(map(int, binary_list)) for binary_list in data_binstr]
 
-    return data_binnum , num_element                                    #返回二进制二维数组、元素数量
+    return data_binnum                               #返回二进制二维数组、元素数量
 
-def simplify(data, num_element):                                        #进行一次合并
+def simplify(data):                                        #进行一次合并
     data_check = list(range(len(data)))
     operate = 0                                                         #记录合并次数
     list_dict = {'output':[]}                                           #创建num_element+1个列表，根据最小项二进制代码和分组
@@ -58,10 +58,10 @@ def simplify(data, num_element):                                        #进行�
     return list_dict['output'], operate
 
 def main():
-    data, num_element = read(file_name)                                  #读取数据
+    data = read(file_name)                                  #读取数据
     print(data)
     while 1 :
-        data, operate = simplify(data , num_element)
+        data, operate = simplify(data)
         if operate == 0:
             break
 
