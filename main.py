@@ -73,12 +73,12 @@ def check(dict):
             if counter == 1:
                 buffer.add(key)
                 break
-    output = output | buffer                                                #将缓存器内容推到输出
+    output.update(buffer)                                                   #将缓存器内容推到输出
     
     left_dict = copy.deepcopy(dict)                                         #挑出剩下的
     while len(list(left_dict.keys())):
         left_dict, buffer = left_function(left_dict, buffer)
-        output = output | buffer
+        output.update(buffer)
 
     return list(output)
 
@@ -97,12 +97,13 @@ def left_function(dict, buffer):
         del left[key]
     
     delete = set([])                                                        #去除子集
-    for key in left.keys():
-        for key_2 in left.keys():
-            if key == key_2:
-                continue
-            elif left[key].issubset(left[key_2]):
-                delete.add(key)
+    same = set([])
+    for i in range(len(list(left.keys())) - 1):
+        for j in range(i + 1, len(list(left.keys()))):
+            if left[list(left.keys())[i]].issubset(left[list(left.keys())[j]]):
+                delete.add(list(left.keys())[i])
+            elif left[list(left.keys())[j]].issubset(left[list(left.keys())[i]]) and list(left.keys())[i] != list(left.keys())[j]:
+                delete.add(list(left.keys())[j])
     for key in delete:
         del left[key]
 
