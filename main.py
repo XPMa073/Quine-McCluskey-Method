@@ -97,7 +97,6 @@ def left_function(dict, buffer):
         del left[key]
     
     delete = set([])                                                        #去除子集
-    same = set([])
     for i in range(len(list(left.keys())) - 1):
         for j in range(i + 1, len(list(left.keys()))):
             if left[list(left.keys())[i]].issubset(left[list(left.keys())[j]]):
