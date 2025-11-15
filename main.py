@@ -62,6 +62,38 @@ def simplify(input_dict):                                                   #进
         del input_dict[x]
     return input_dict, operate
 
+def check(dict):
+    buffer = []                                                             #将输出添加到“缓存器”
+    for key, value_set in dict.items():                                     #检查是否包含唯一最小项
+        for element in value_set:
+            counter = 0
+            for value_set_2 in dict.values():
+                if element in value_set_2:
+                    counter += 1
+            if counter == 1:
+                buffer.append(key)
+                break
+    
+
+
+    return buffer
+
+def output(results):
+    for i in range(len(results)):
+        for j in range(num_element):
+            match results[i][j]:
+                case 0:
+                    print(f"{chr(65+j)}'",end='')
+                case 1:
+                    print(chr(65+j),end='')
+                case 2:
+                    print(end='')
+                case _:
+                    print('error')
+        if i != 4:
+            print('+',end='')
+    return 0
+
 def main():
     data_dict = read(file_name)                                             #读取数据
 
@@ -78,12 +110,14 @@ def main():
     print(data_dict)
 
 
+    result = check(data_dict)
 
+    print(result)
+    output(result)
 
-    A_ascii = 65                                                            #变量ascii码，65为A
     elements = []
     for i in range(num_element):                                            #创建包含需要用到的变量名的list
-        elements.append(chr(A_ascii+i)) 
+        elements.append(chr(65+i))                                          #变量ascii码，65为A
 
 
 if __name__ == "__main__":
