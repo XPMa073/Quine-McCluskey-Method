@@ -63,7 +63,7 @@ def simplify(input_dict):                                                   #进
     return input_dict, operate
 
 def check(dict):
-    buffer = []                                                             #将输出添加到“缓存器”
+    buffer = output = set([])                                               #初始化输出与“缓存器”
     for key, value_set in dict.items():                                     #检查是否包含唯一最小项
         for element in value_set:
             counter = 0
@@ -71,17 +71,50 @@ def check(dict):
                 if element in value_set_2:
                     counter += 1
             if counter == 1:
-                buffer.append(key)
+                buffer.add(key)
                 break
+    output = output | buffer                                                #将缓存器内容推到输出
     
+    left_dict = copy.deepcopy(dict)                                         #挑出剩下的
+    while len(list(left_dict.keys())):
+        left_dict, buffer = left_function(left_dict, buffer)
+        output = output | buffer
 
+    return list(output)
 
-    return buffer
+def left_function(dict, buffer):
+    left = copy.deepcopy(dict)                                              #挑出剩下的
+    delete = set([])
+    for key in left.keys():
+        if key in buffer:
+            delete.add(key)
+            continue
+        for key_2 in buffer:
+            for element in left[key_2]:
+                if element in dict[key_2]:
+                    left[key].discard(element)
+    for key in delete:
+        del left[key]
+    
+    delete = set([])                                                        #去除子集
+    for key in left.keys():
+        for key_2 in left.keys():
+            if key == key_2:
+                continue
+            elif left[key].issubset(left[key_2]):
+                delete.add(key)
+    for key in delete:
+        del left[key]
 
-def output(results):                                                        #输出函数
-    for i in range(len(results)):
+    if len(list(left.keys())):
+        buffer = {list(left.keys())[0]}
+
+    return left, buffer
+
+def output(result):                                                        #输出函数
+    for i in range(len(result)):
         for j in range(num_element):
-            match results[i][j]:
+            match result[i][j]:
                 case 0:
                     print(f"{chr(65+j)}'",end='')
                 case 1:
@@ -90,29 +123,20 @@ def output(results):                                                        #输
                     print(end='')
                 case _:
                     print('error')
-        if i != 4:
+        if i != (len(result)-1):
             print('+',end='')
     return 0
 
 def main():
     data_dict = read(file_name)                                             #读取数据
 
-    data_code = [list(_) for _ in data_dict.keys()]                         #测试
-    print(data_code)
-
-    while 1 :
+    while 1 :                                                               #进行迭代合并
         data_dict, operate = simplify(data_dict)
         if operate == 0:
             break
 
+    result = check(data_dict)                                               #最终输出结果（为一个嵌套列表，以包含多个解）
 
-
-    print(data_dict)
-
-
-    result = check(data_dict)
-
-    print(result)
     output(result)
 
 
