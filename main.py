@@ -78,7 +78,7 @@ def check(dict):
 
     return buffer
 
-def output(results):
+def output(results):                                                        #输出函数
     for i in range(len(results)):
         for j in range(num_element):
             match results[i][j]:
@@ -114,10 +114,6 @@ def main():
 
     print(result)
     output(result)
-
-    elements = []
-    for i in range(num_element):                                            #创建包含需要用到的变量名的list
-        elements.append(chr(65+i))                                          #变量ascii码，65为A
 
 
 if __name__ == "__main__":
