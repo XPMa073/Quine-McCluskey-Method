@@ -1,18 +1,15 @@
-import pandas as pd
-import numpy as np
+import csv
 import copy
 
-#输入格式为csv文件，将最小项以“,”连接
-file_name = 'data.csv'
+#输入格式为csv文件，将最小项以“,”连接，不同行为不同组数据
+FILE_NAME = 'data.csv'
 num_element = 0
-def read(datafile):                                                         #读取数据
+
+def read(loop):                                                   #读取数据
     global num_element                                                      #所需变量数，初始化
 
-    data_read = pd.read_csv(datafile,                                       #读取数据为一个list
-                            encoding="utf-8",
-                            header=None
-                            )
-    data_list = np.array(data_read)[0]
+    data_list = [int(x) for x in data_lists[loop]]
+    print(data_list)
 
     max_value = int(max(data_list))                                         #确定需要多少个变量
     num_element = max_value.bit_length()
@@ -111,7 +108,8 @@ def left_function(dict, buffer):
 
     return left, buffer
 
-def output(result):                                                        #输出函数
+def output(result):                                                         #输出函数
+    print(f'化简结果：', end = '')
     for i in range(len(result)):
         for j in range(num_element):
             match result[i][j]:
@@ -125,20 +123,32 @@ def output(result):                                                        #输�
                     print('error')
         if i != (len(result)-1):
             print('+',end='')
+        else:print()
     return 0
 
-def main():
-    data_dict = read(file_name)                                             #读取数据
+def single(loop = 0):
+    print(f'正在处理第{loop + 1}组数据', end = '')
+    data_dict = read(loop)                                                  #读取数据
 
     while 1 :                                                               #进行迭代合并
         data_dict, operate = simplify(data_dict)
         if operate == 0:
             break
 
-    result = check(data_dict)                                               #最终输出结果（为一个嵌套列表，以包含多个解）
+    result = check(data_dict)                                               #合并
 
-    output(result)
+    output(result)                                                          #最终输出结果
 
+    return 0
+
+def main():
+    global data_lists
+    with open(FILE_NAME, encoding='utf-8') as file:
+        data_lists = list(csv.reader(file))
+    data_lists = list(filter(None, data_lists))
+    for i in range(len(data_lists)):
+        single(i)
+    return 0
 
 if __name__ == "__main__":
     main()
