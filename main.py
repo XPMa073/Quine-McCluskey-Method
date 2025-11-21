@@ -1,11 +1,14 @@
 import csv
 import copy
+import os
 
 #输入格式为csv文件，将最小项以“,”连接，不同行为不同组数据
 FILE_NAME = 'data.csv'
+FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), FILE_NAME)
+
 num_element = 0
 
-def read(loop):                                                   #读取数据
+def read(loop):                                                             #读取数据
     global num_element                                                      #所需变量数，初始化
 
     data_list = [int(x) for x in data_lists[loop]]
@@ -143,7 +146,7 @@ def single(loop = 0):
 
 def main():
     global data_lists
-    with open(FILE_NAME, encoding='utf-8') as file:
+    with open(FILE, encoding='utf-8') as file:
         data_lists = list(csv.reader(file))
     data_lists = list(filter(None, data_lists))
     for i in range(len(data_lists)):
